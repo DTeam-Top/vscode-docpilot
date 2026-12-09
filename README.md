@@ -2,6 +2,8 @@
 
 VSCode extension for PDF viewing, Reveal.js slide presentations, AI-powered document analysis, and productivity tools.
 
+**Requirements:** VSCode 1.102+. AI features require a GitHub Copilot subscription.
+
 ## Features
 
 ### Reveal.js Slide Presentations
@@ -24,9 +26,11 @@ Transform markdown files into professional presentations with one click.
 - **Auto-activation** when opening `.pdf` files
 - **Local & remote** PDFs (filesystem or URLs)
 - **Navigation & zoom** with fit-to-width/page
-- **Text search** (Ctrl/Cmd+F)
+- **Text search** (Ctrl/Cmd+F) and **text selection mode**
 - **Screenshot tool** with drag-to-select
 - **Object inspector** (images, tables, fonts, annotations, metadata)
+- **Export** text and images to a folder
+- **CJK and non-embedded fonts** rendered correctly (Chinese, Japanese, Korean)
 - **Theme integration** (dark/light modes)
 
 ![pdf-viewer-01](https://github.com/DTeam-Top/vscode-docpilot/blob/main/docs/screenshots/pdf-viewer-01.png?raw=true)
@@ -40,9 +44,9 @@ Transform markdown files into professional presentations with one click.
 Requires GitHub Copilot subscription.
 
 - **Summarization** with smart caching
-- **Mindmap generation** (Mermaid format)
+- **Mindmap generation** (Mermaid format, opened in a new editor)
 - **Semantic chunking** for large documents
-- **Multi-model support** (GPT-4, Gemini, etc.)
+- **Copilot language models** via the VSCode Language Model API
 - **Cache management** (stats, export, clear)
 
 ![pdf-viewer-02](https://github.com/DTeam-Top/vscode-docpilot/blob/main/docs/screenshots/pdf-viewer-02.png?raw=true)
@@ -66,6 +70,8 @@ Requires GitHub Copilot subscription.
 - **Theme-aware** visualization
 - **Math equations** (KaTeX in slides)
 - **Zero configuration**
+
+> On VSCode 1.143+, the built-in Mermaid renderer handles markdown preview and DocPilot steps aside automatically. On older versions, DocPilot renders the diagrams.
 
 ![mermaid-01](https://github.com/DTeam-Top/vscode-docpilot/blob/main/docs/screenshots/mermaid-01.png?raw=true)
 
@@ -91,7 +97,8 @@ npm install && npm run compile
 
 ### Reveal.js Slides
 
-Right-click `.md` file → **"View as Reveal.js Slides"**
+- **Context menu**: Right-click `.md` file → **"View as Reveal.js Slides"**
+- **Command**: Ctrl/Cmd+Shift+P → "DocPilot: View as Reveal.js Slides"
 
 **Markdown format:**
 
@@ -115,8 +122,9 @@ Content here
 ### PDFs
 
 - **Automatic**: File → Open → select `.pdf`
-- **Command**: Ctrl/Cmd+Shift+P → "DocPilot: Open Local PDF"
-- **Context menu**: Right-click `.pdf` → "Open Local PDF"
+- **Local file**: Ctrl/Cmd+Shift+P → "DocPilot: Open Local PDF"
+- **URL**: Ctrl/Cmd+Shift+P → "DocPilot: Open PDF from URL"
+- **Context menu**: Right-click `.pdf` in Explorer → "Open Local PDF"
 
 ### AI Commands
 
@@ -133,10 +141,12 @@ Open Copilot Chat (Ctrl/Cmd+Alt+I):
 @docpilot /cache-export                 # Export to markdown
 ```
 
+The viewer toolbar also has **Summarize** and **Mindmap** buttons for the open PDF.
+
 ### Quick Prompts
 
-1. Select text
-2. Right-click → DocPilot → Quick Prompts
+1. Select text in an editor
+2. Right-click → DocPilot → Quick Prompts...
 3. Choose prompt
 
 **Custom prompts:**
@@ -157,16 +167,19 @@ Open Copilot Chat (Ctrl/Cmd+Alt+I):
 **Reveal.js:**
 
 - Arrow Keys / Space - Navigate
-- ESC - Exit presentation
 - F - Fullscreen
 - S - Speaker notes
 - O - Overview
+- To exit, close the editor tab
 
 **PDF:**
 
 - Ctrl/Cmd+F - Search
 - Enter / Shift+Enter - Next/Previous result
-- Ctrl/Cmd + +/-/0 - Zoom
+- Ctrl/Cmd + `+` / `-` / `0` - Zoom in / out / reset
+- Ctrl + mouse wheel - Zoom
+- ←/→ or Page Up/Page Down - Previous/next page
+- Home / End - First/last page
 
 ## Configuration
 
@@ -181,16 +194,19 @@ Open Copilot Chat (Ctrl/Cmd+Alt+I):
 }
 ```
 
-See full options in VSCode Settings UI.
+See full options in VSCode Settings UI (search for `docpilot`).
 
 ## Development
 
 ```bash
 npm run compile          # Build TypeScript + assets
 npm run watch            # Watch mode
-npm run test             # All tests
+npm run test             # Unit + integration tests
+npm run test:unit        # Unit tests only
+npm run test:integration # Integration tests only
 npm run test:e2e         # E2E tests (Playwright)
 npm run lint             # Biome linting
+npm run format           # Biome formatting
 npm run package          # Create .vsix
 ```
 
@@ -199,17 +215,20 @@ npm run package          # Create .vsix
 ```
 src/
 ├── extension.ts         # Entry point
-├── chat/                # Copilot integration
+├── chat/                # Copilot chat participant & handlers
 ├── commands/            # Commands (PDF, Reveal.js, Quick Prompts)
+├── editors/             # Custom PDF editor (auto-activation)
 ├── webview/             # PDF & slide viewers
-├── pdf/                 # Text/object extraction
+├── markdown/            # Mermaid preview enhancement
+├── pdf/                 # Text/object extraction, chunking
 ├── cache/               # Document caching
+├── utils/               # Shared utilities & constants
 └── test/                # Unit/integration/E2E tests
 ```
 
 **Tech stack:** TypeScript 5.9, PDF.js 5.3.93, Reveal.js 5.2.1, Mermaid v11, VSCode Extension API, Rollup, Biome, Playwright
 
-## Publishment
+## Publishing
 
 ```bash
 npm publish
@@ -225,7 +244,9 @@ The Marketplace rejects extension icons larger than 1024×1024 (`resources/docpi
 ## Limitations
 
 - AI features require GitHub Copilot subscription
+- The PDF viewer, slides and Mermaid load PDF.js, Reveal.js and Mermaid from CDNs, so an internet connection is required
 - Large documents (>100MB) may have performance issues
+- Text selection on PDFs with more than 100 pages may be slow (a warning is shown)
 
 ## Links
 

@@ -18,6 +18,9 @@ import {
 } from './modules/ui.js';
 import { waitForPdfJs } from './modules/utils.js';
 
+// Runtime assets for PDF.js (must match the pdf.js version loaded in pdfViewer.html)
+const PDFJS_ASSETS_BASE = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@5.3.93/';
+
 // Create global action registry for dynamic HTML error messages
 const globalActions = {
   downloadPdfFallback: requestDownloadFallback,
@@ -41,7 +44,16 @@ window.handleGlobalAction = (actionName) => {
 async function initializePdf() {
   await waitForPdfJs();
 
-  const loadingTask = window.pdfjsLib.getDocument(PDF_CONFIG.pdfUri);
+  // CMaps and standard font data are required to render PDFs that use
+  // non-embedded fonts (e.g. CJK text with Adobe-GB1/Japan1/Korea1 CID fonts).
+  // Without them PDF.js silently drops those glyphs. See issue #15.
+  const loadingTask = window.pdfjsLib.getDocument({
+    url: PDF_CONFIG.pdfUri,
+    cMapUrl: `${PDFJS_ASSETS_BASE}cmaps/`,
+    cMapPacked: true,
+    standardFontDataUrl: `${PDFJS_ASSETS_BASE}standard_fonts/`,
+    wasmUrl: `${PDFJS_ASSETS_BASE}wasm/`,
+  });
 
   loadingTask.onProgress = (progress) => {
     if (progress.total > 0) {
