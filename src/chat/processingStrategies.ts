@@ -1,5 +1,21 @@
 import { Prompts } from './prompts';
 
+/**
+ * Returns the bare Mermaid source from a model answer. Models wrap it in a ```mermaid fence,
+ * a bare ``` fence, or nothing at all; a stray fence left in breaks rendering wherever the
+ * result is shown inside another ```mermaid block (chat, exported markdown).
+ */
+export function extractMermaid(text: string): string {
+  const fenced = text.match(/```[ \t]*(?:mermaid)?[ \t]*\r?\n([\s\S]*?)```/i);
+  const body = fenced ? fenced[1] : text;
+  // An unclosed or leftover fence line at either end
+  return body
+    .trim()
+    .replace(/^```[^\n]*\n?/, '')
+    .replace(/\n?```$/, '')
+    .trim();
+}
+
 export interface ProcessingStrategy {
   getPrompt(type: 'singleChunk' | 'chunk' | 'consolidation' | 'fallback', ...args: any[]): string;
   formatResult(result: string, type: 'mindmap' | 'summary'): string;
@@ -39,7 +55,6 @@ export class MindmapStrategy implements ProcessingStrategy {
   }
 
   formatResult(result: string): string {
-    const match = result.match(/```mermaid([\s\S]*?)```/);
-    return match ? match[1].trim() : result.trim();
+    return extractMermaid(result);
   }
 }

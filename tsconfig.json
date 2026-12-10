@@ -15,6 +15,7 @@
     "node_modules",
     ".vscode-test",
     "playwright.config.ts",
+    "demo",
     "src/test/e2e/**/*",
     "src/test/**/*.disabled/**/*"
   ]

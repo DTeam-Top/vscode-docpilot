@@ -2,7 +2,7 @@
   "name": "vscode-docpilot",
   "displayName": "DocPilot",
   "description": "AI-Powered PDF Assistant & Quick Prompts Manager for VSCode",
-  "version": "0.7.5",
+  "version": "0.7.7",
   "license": "MIT",
   "publisher": "dteam-top",
   "icon": "resources/docpilot-icon.png",
@@ -320,7 +320,9 @@
     "test:integration": "npm run compile && node out/test/runTest.js --suite integration",
     "test:e2e": "npm run compile && npm run compile-e2e && npx playwright test",
     "package": "npx @vscode/vsce package",
-    "publish": "npx @vscode/vsce publish"
+    "publish": "npx @vscode/vsce publish",
+    "demo:video": "npm run compile && npx playwright test -c demo/playwright.config.ts video && node demo/make-mp4.mjs",
+    "demo:signin": "npm run compile && npx playwright test -c demo/playwright.config.ts signin"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.1.3",

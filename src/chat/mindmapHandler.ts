@@ -3,6 +3,7 @@ import type { ChatCommandResult, ProcessDocumentOptions } from '../types/interfa
 import { handleChatError } from '../utils/errorHandler';
 import { PathResolver } from '../utils/pathResolver';
 import { BasePdfHandler } from './BasePdfHandler';
+import { extractMermaid } from './processingStrategies';
 
 export class MindmapHandler extends BasePdfHandler {
   constructor(extensionContext: vscode.ExtensionContext) {
@@ -29,7 +30,9 @@ export class MindmapHandler extends BasePdfHandler {
       const panel = await this.createPdfViewer(pdfPath, stream);
 
       // Check cache first
-      const cachedMindmap = await this.getCachedResult(pdfPath);
+      // Entries cached before extractMermaid existed may still carry code fences
+      const cachedRaw = await this.getCachedResult(pdfPath);
+      const cachedMindmap = cachedRaw ? extractMermaid(cachedRaw) : null;
       if (cachedMindmap) {
         stream.markdown('⚡ Found cached mindmap!\n\n');
         stream.markdown('## 🗺️ PDF Mindmap (Cached)\n\n');

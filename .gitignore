@@ -67,3 +67,6 @@ test-results/
 # Stores VSCode versions used for testing VSCode extensions
 .vscode-test/
 src/test/fixtures/pdfs/normal.txt
+
+# Demo recordings
+demo/output/

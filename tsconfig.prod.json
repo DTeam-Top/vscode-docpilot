@@ -4,6 +4,7 @@
     "node_modules",
     ".vscode-test",
     "playwright.config.ts",
+    "demo",
     "src/test"
   ]
 }

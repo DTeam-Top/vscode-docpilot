@@ -4,6 +4,7 @@ import { CHAT_COMMANDS } from '../utils/constants';
 import { handleChatError } from '../utils/errorHandler';
 import { Logger } from '../utils/logger';
 import { MindmapHandler } from './mindmapHandler';
+import { extractMermaid } from './processingStrategies';
 import { SummaryHandler } from './summaryHandler';
 
 export class ChatParticipant {
@@ -355,7 +356,7 @@ export class ChatParticipant {
       }
 
       if (content.mindmap) {
-        markdown += `### Mindmap\n\n\`\`\`mermaid\n${content.mindmap}\n\`\`\`\n\n`;
+        markdown += `### Mindmap\n\n\`\`\`mermaid\n${extractMermaid(content.mindmap)}\n\`\`\`\n\n`;
       }
     }
 
